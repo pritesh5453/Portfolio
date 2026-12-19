@@ -1,47 +1,23 @@
-import React from 'react';
+import { BookOpenCheck, GraduationCap } from 'lucide-react';
 
-const Education = () => {
-  const educationDetails = [
-    {
-      logo: "logo-arrow",
-      degree: 'Bachelor of Science',
-      institution: 'Bhonsala Military College, Nashik',
-      percentage: '69.55%',
-      year: ' [2023]',
-      
-    },
-    {
-      logo: "logo-play",
-      degree: 'Software Testing',
-      institution: 'Naresh I Technologies, Hyderabad',
-      year: ' [2023]',
-      desc: "I completed my Software Testing course at Naresh I Technologies, Hyderabad, where I studied Manual & Automation Testing using Selenium.",       
-    },
-  ];
-
+export default function Education() {
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h3 className="text-4xl text-center font-semibold mb-1">
-          My <span className="text-cyan-600">Education</span>
-        </h3>
-      <p className="text-lg text-center font-normal ">My educational details are as follows.</p>
-      <hr className="border-gray-300 w-full mb-8" />
-      <div>
-        {educationDetails.map((edu, index) => (
-          <div key={index} className="bg-gray-200 rounded-lg shadow-md p-6 flex flex-col items-start mb-4">
-            <ion-icon name={edu.logo} class="text-primary text-xl mr-2" />
-            <div className="text-lg font-medium mb-2 text-gray-700">{edu.degree}</div>
-            <div className="flex-1">
-              <div className="text-base text-gray-500">{edu.institution}</div>
-              <div className="text-base text-gray-500">{edu.grades}</div>
-              <div className="text-base text-gray-500">{edu.year}</div>
-            </div>
-            <p className="text-gray-700">{edu.desc}</p>
-          </div>
-        ))}
+    <section className="section education-section" id="edu" aria-labelledby="education-heading">
+      <div className="container about-grid" data-reveal>
+        <h2 id="education-heading">Education<span>.</span></h2>
+        <div className="education-list">
+          <article>
+            <div className="detail-icon"><GraduationCap size={22} aria-hidden="true" /></div>
+            <div><h3>Bachelor of Science</h3><p>Bhonsala Military College, Nashik</p></div>
+            <span>2023</span>
+          </article>
+          <article>
+            <div className="detail-icon"><BookOpenCheck size={21} aria-hidden="true" /></div>
+            <div><h3>Software Testing</h3><p>Naresh I Technologies, Hyderabad</p></div>
+            <span>2023</span>
+          </article>
+        </div>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default Education;
+}

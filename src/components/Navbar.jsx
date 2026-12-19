@@ -1,76 +1,70 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 
-const Navbar = () => {
-  const [sticky, setSticky] = useState(false);
+const links = [
+  { title: 'Work', id: 'projects' },
+  { title: 'About', id: 'about' },
+  { title: 'Skills', id: 'skills' },
+  { title: 'Education', id: 'edu' },
+  { title: 'CV', id: 'resume' },
+];
+
+export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const menuLinks = [
-    { name: "HOME", link: "#home" },
-    { name: "ABOUT", link: "#about" },
-    { name: "SKILLS", link: "#skills" },
-    { name: "PROJECTS", link: "#projects" },
-    { name: "EDUCATION", link: "#edu" },
-    { name: "CONTACT", link: "#contact" },
-  ];
-  useEffect(() => {
-    window.addEventListener("scroll", () => {
-      const nav = document.querySelector("nav");
-      window.scrollY > 0 ? setSticky(true) : setSticky(false);
-    });
-  }, []);
-  return (
-    <nav
-      className={`fixed w-full left-0 top-0 z-[999] ${
-        sticky ? "bg-white/60  text-gray-900" : "text-white"
-      }`}
-    >
-      <div className="flex items-center justify-between">
-        <div className="mx-7">
-          <h4 className="text-4xl uppercase font-bold">
-            Pr<span className="text-cyan-600">it</span>es<span className="text-cyan-600">h</span>
-          </h4>
-        </div>
-        <div
-          className={` ${
-            sticky ? "md:bg-white/0 bg-white" : "bg-white"
-          } text-gray-900 md:block hidden px-7 py-2 font-medium  rounded-bl-full`}
-        >
-          <ul className="flex items-center gap-1 py-2 text-lg">
-            {menuLinks?.map((menu, i) => (
-              <li key={i} className="px-6 hover:text-cyan-600">
-                <a href={menu?.link}>{menu?.name}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div
-          onClick={() => setOpen(!open)}
-          className={`z-[999]  ${
-            open ? "text-gray-900" : "text-gray-100"
-          } text-3xl md:hidden m-5`}
-        >
-          <ion-icon name="menu"></ion-icon>
-        </div>
-        <div
-          className={`md:hidden text-gray-900 absolute w-2/3 h-screen
-      px-7 py-2 font-medium bg-white top-0 duration-300 ${
-        open ? "right-0" : "right-[-100%]"
-      }`}
-        >
-          <ul className="flex flex-col justify-center h-full gap-10 py-2 text-lg">
-            {menuLinks?.map((menu, i) => (
-              <li
-                onClick={() => setOpen(false)}
-                key={i}
-                className="px-6 hover:text-cyan-600"
-              >
-                <a href={menu?.link}>{menu?.name}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </nav>
-  );
-};
+  const menuButton = useRef(null);
 
-export default Navbar;
+  useEffect(() => {
+    if (!open) return;
+
+    function handleEscape(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+
+    const desktop = window.matchMedia('(min-width: 761px)');
+
+    function closeMenu() {
+      setOpen(false);
+    }
+
+    document.addEventListener('keydown', handleEscape);
+    window.addEventListener('hashchange', closeMenu);
+    desktop.addEventListener('change', closeMenu);
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      window.removeEventListener('hashchange', closeMenu);
+      desktop.removeEventListener('change', closeMenu);
+    };
+  }, [open]);
+
+  return (
+    <header className="site-header">
+      <nav className="container nav-inner" aria-label="Main navigation">
+        <a className="wordmark" href="#home" onClick={() => setOpen(false)} aria-label="Pritesh Pawar home">
+          <span className="brand-mark" aria-hidden="true">pp<span>.</span></span>
+          <span>Pritesh Pawar</span>
+        </a>
+        <button
+          type="button"
+          ref={menuButton}
+          className="icon-button menu-toggle"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls="site-links"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <div id="site-links" className={`nav-links ${open ? 'nav-links-open' : ''}`}>
+          {links.map(({ id, title }) => (
+            <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{title}</a>
+          ))}
+          <a className="nav-contact" href="#contact" onClick={() => setOpen(false)}>
+            Let’s talk <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </nav>
+    </header>
+  );
+}

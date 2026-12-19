@@ -1,63 +1,96 @@
-import React from "react";
-import { IoMail, IoCallOutline, IoLocationSharp } from "react-icons/io5"; // ✅ Import icons
+import { useState } from 'react';
+import { ArrowUpRight, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { profile } from '../data/portfolio';
 
-const Contact = () => {
-  const contact_info = [
-    { icon: <IoMail />, text: "pawarpritesh90@gmail.com" },
-    { icon: <IoCallOutline />, text: "+91 8552011102" },
-    {
-      icon: <IoLocationSharp />,
-      text: "Nashik, Maharashtra, India",
-    },
-  ];
+const emailLink = `mailto:${profile.email}`;
+const contactEndpoint = `https://formsubmit.co/ajax/${profile.email}`;
+
+export default function Contact() {
+  const [status, setStatus] = useState('idle');
+  const [fallback, setFallback] = useState(emailLink);
+  const sending = status === 'sending';
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    if (sending) return;
+
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    const name = fields.name.trim();
+    const email = fields.email.trim();
+    const message = fields.message.trim();
+
+    if (!name || !message) {
+      setStatus('incomplete');
+      form.elements[!name ? 'name' : 'message'].focus();
+      return;
+    }
+
+    const subject = 'Message from your portfolio';
+    const body = `${message}\n\n${name}\n${email}`;
+    setFallback(`${emailLink}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    setStatus('sending');
+
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name, email, message, _honey: fields._honey, _captcha: 'false', _subject: subject }),
+        signal: AbortSignal.timeout(12000),
+      });
+      const result = await response.json();
+
+      if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
+        setStatus('failed');
+        return;
+      }
+
+      form.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('failed');
+    }
+  }
 
   return (
-    <section id="contact" className="py-10 px-3 text-white">
-      <div className="text-center mt-8">
-        <h3 className="text-4xl font-semibold">
-          Contact <span className="text-cyan-600">Me</span>
-        </h3>
-        <p className="text-gray-400 mt-3 text-lg">Get in touch</p>
-
-        <div
-          className="mt-16 flex md:flex-row flex-col
-         gap-6 max-w-5xl bg-gray-800 md:p-6 p-2 rounded-lg mx-auto"
-        >
-          <form
-            className="flex flex-col flex-1 gap-5"
-            action="https://formsubmit.co/pawarpritesh90@gmail.com"
-            method="POST"
-          >
-            <input type="text" name="name" placeholder="Your Name" required />
-            <input type="email" name="email" placeholder="Your Email Address" required />
-            <textarea name="message" placeholder="Your Message" rows={10} required></textarea>
-
-            <input type="hidden" name="_captcha" value="false" />
-            <button className="btn-primary w-fit" type="submit">
-              Send Message
-            </button>
-          </form>
-
-          <div className="flex flex-col gap-7">
-            {contact_info.map((contact, i) => (
-              <div
-                key={i}
-                className="flex flex-row  
-                  text-left gap-4 flex-wrap items-center"
-              >
-                <div className="min-w-[3.5rem] text-3xl min-h-[3.5rem] flex items-center justify-center text-white bg-cyan-600 rounded-full">
-                  {contact.icon}
-                </div>
-                <p className="md:text-base text-sm break-words">
-                  {contact.text}
-                </p>
-              </div>
-            ))}
-          </div>
+    <section className="section contact-section" id="contact" aria-labelledby="contact-heading">
+      <div className="container contact-grid" data-reveal>
+        <div>
+          <p className="eyebrow">Contact</p>
+          <h2 id="contact-heading">Let’s talk<span>.</span></h2>
+          <p className="contact-intro">Have a Flutter project, a role, or an idea you want to discuss? Send me a message.</p>
+          <address className="contact-methods">
+            <a href={emailLink}><Mail size={19} aria-hidden="true" /> {profile.email}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone size={19} aria-hidden="true" /> {profile.phone}</a>
+            <span><MapPin size={19} aria-hidden="true" /> {profile.location}</span>
+          </address>
         </div>
+
+        <form className="contact-form" onSubmit={sendMessage} aria-label="Send Pritesh a message">
+          <div className="form-row">
+            <label htmlFor="contact-name">Name
+              <input id="contact-name" name="name" autoComplete="name" placeholder="Your name" maxLength={100} required readOnly={sending} />
+            </label>
+            <label htmlFor="contact-email">Email
+              <input id="contact-email" type="email" name="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required readOnly={sending} />
+            </label>
+          </div>
+          <label htmlFor="contact-message">Message
+            <textarea id="contact-message" name="message" rows={5} maxLength={3000} placeholder="Tell me a bit about what you have in mind." required readOnly={sending} />
+          </label>
+          <input type="text" name="_honey" autoComplete="off" hidden />
+          <button className="button button-primary" type="submit" disabled={sending}>
+            {sending ? 'Sending…' : 'Send message'} <Send size={17} aria-hidden="true" />
+          </button>
+          <div className="form-status" role="status">
+            {status === 'sent' && <p>Message sent. Thanks for reaching out!</p>}
+            {status === 'incomplete' && <p>Enter your name and a message to continue.</p>}
+            {status === 'failed' && (
+              <p>Delivery couldn’t be confirmed. <a href={fallback}>Open this message in your email app</a> or try again.</p>
+            )}
+          </div>
+        </form>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

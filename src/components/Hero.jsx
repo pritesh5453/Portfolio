@@ -1,68 +1,42 @@
-import React, { useRef } from "react";
-import my2 from "../assets/images/My-Bitmoji.png";
-import Type from "./Type";
-import { FaInstagram, FaGithub, FaLinkedin } from "react-icons/fa";
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Github, Linkedin, MapPin, Smartphone } from 'lucide-react';
+import portrait from '../assets/images/portrait.webp';
+import { profile } from '../data/portfolio';
 
-const socialMediaLinks = [
-  "https://www.instagram.com/_pritesh_pawar_/",
-  "https://github.com/pritesh5453",
-  "https://www.linkedin.com/in/pritesh-pawar-1b4205244/",
-];
-
-const social_media = [
-  <FaInstagram />,
-  <FaGithub />,
-  <FaLinkedin />
-];
-
-const Hero = () => {
-  const contactRef = useRef(null);
-
-  const scrollToContact = () => {
-    contactRef.current.scrollIntoView({ behavior: 'smooth' });
-  };
-
+export default function Hero() {
   return (
-    <section
-      id="home"
-      className="min-h-screen flex py-10 md:flex-row flex-col items-center"
-    >
-      <div className="flex-1 flex items-center justify-center h-full">
-        <img src={my2} alt="My Bitmoji" className="md:w-3/6 h-auto object-cover" />
-      </div>
-      <div className="flex-1">
-        <div className="md:text-left text-center">
-          <h1 className="md:text-5xl text-2xl md:leading-normal leading-10 text-white font-bold">
-            <span className="text-cyan-600 md:text-6xl text-5xl">
-              Hello!
-              <br />
-            </span>
-            My Name is <span>Pritesh Pawar</span>
-          </h1>
-          <h4 className="md:text-2xl text-lg md:leading-normal leading-5 mt-4 font-bold text-gray-600">
-            <Type />
-          </h4>
-          <button className="btn-primary mt-8" onClick={scrollToContact}>
-            Connect with Me
-          </button>
-          <div className="mt-8 text-3xl flex items-center md:justify-start justify-center gap-5">
-            {social_media.map((icon, index) => (
-              <a
-                key={index}
-                href={socialMediaLinks[index]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 hover:text-white cursor-pointer"
-              >
-                {icon}
+    <section id="home" className="hero" aria-labelledby="hero-heading">
+      <div className="container">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <p className="eyebrow hero-role"><Smartphone size={15} aria-hidden="true" /> {profile.role}</p>
+            <h1 id="hero-heading">Pritesh<br />Pawar<span>.</span></h1>
+            <p className="hero-lede">
+              I build Flutter apps for everyday work, from freight bookings and live tracking to inventory and field operations.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#projects">
+                Explore my work <ArrowDownRight size={19} aria-hidden="true" />
               </a>
-            ))}
+              <a className="button button-secondary" href={profile.resume} target="_blank" rel="noopener noreferrer">
+                View CV <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <figure className="portrait-frame">
+            <div className="portrait-image">
+              <img src={portrait} width="459" height="565" alt="Pritesh Pawar" fetchPriority="high" />
+            </div>
+            <figcaption><MapPin size={15} aria-hidden="true" /> {profile.location}</figcaption>
+          </figure>
+        </div>
+        <div className="hero-bottom">
+          <a className="scroll-link" href="#projects"><ArrowDown size={15} aria-hidden="true" /> Selected work</a>
+          <div className="social-links" aria-label="Social profiles">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={19} /></a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={19} /></a>
           </div>
         </div>
       </div>
-      <div ref={contactRef}></div>
     </section>
   );
-};
-
-export default Hero;
+}
