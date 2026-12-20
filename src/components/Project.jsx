@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CalendarDays, ClipboardCheck, House, Leaf, Package, ScanLine, Search, Ticket, Truck, X } from 'lucide-react';
 import { otherProjects, projects } from '../data/portfolio';
 
 const filters = ['All', 'Operations', 'Logistics', 'Consumer', 'Events'];
 
 const artwork = {
-  inventory: { icon: Package, labels: ['Stock', 'Orders', 'Purchases'], values: [66, 85, 49] },
+  inventory: { icon: Package, labels: ['Stock', 'Orders', 'Purchases'] },
   route: { icon: Truck, labels: ['Pickup', 'In transit', 'Delivered'] },
   impact: { icon: Leaf, labels: ['Contribute', 'My impact', 'Rewards'] },
   tickets: { icon: Ticket, labels: ['Event', 'Venue', 'Tickets'] },
@@ -16,23 +16,31 @@ const artwork = {
 };
 
 function ProjectArtwork({ project }) {
-  const { icon: Icon, labels, values } = artwork[project.visual];
+  const { icon: Icon, labels } = artwork[project.visual];
 
   return (
-    <div className={`project-art art-${project.theme} art-${project.visual}`} aria-hidden="true">
-      <div className="art-icon"><Icon size={34} strokeWidth={1.45} /></div>
-      <div className="art-panel">
-        <div className="art-window"><i /><i /><i /></div>
-        {labels.map((label, index) => (
-          <div className="art-row" key={label}>
-            <span>{label}</span>
-            {values ? (
-              <div className="art-bar"><i style={{ width: `${values[index]}%` }} /></div>
-            ) : (
-              <i className="art-node" />
-            )}
+    <div className={`project-art art-${project.theme}`} aria-hidden="true">
+      <div className="art-scene">
+        <div className="art-dashboard">
+          <div className="art-window"><i /><i /><i /></div>
+          <div className="art-dashboard-body">
+            <p><Icon size={15} strokeWidth={2} />{project.category}</p>
+            {labels.map((label) => (
+              <div className="art-row" key={label}>
+                <span>{label}</span><i />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+        <div className="art-phone">
+          <div className="art-camera" />
+          <div className="art-phone-content">
+            <div className="art-icon"><Icon size={20} strokeWidth={1.8} /></div>
+            <strong>{labels[0]}</strong>
+            <div className="art-chart"><i /><i /><i /><i /><i /><i /></div>
+            <div className="art-phone-rows"><span>{labels[1]}</span><span>{labels[2]}</span></div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -87,8 +95,32 @@ export default function Project() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
   const search = useRef(null);
+  const gridRef = useRef(null);
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const searching = terms.length > 0;
+  const showFeatured = filter === 'All' && !searching;
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!showFeatured || !grid) return;
+
+    function updateFeaturedEntry() {
+      const gridTop = grid.getBoundingClientRect().top + window.scrollY;
+      const visibleAtTop = Math.max(0, document.documentElement.clientHeight - gridTop);
+      grid.style.setProperty('--featured-entry-offset', `${Math.ceil(visibleAtTop)}px`);
+    }
+
+    updateFeaturedEntry();
+    const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(updateFeaturedEntry) : null;
+    resizeObserver?.observe(document.body);
+    window.addEventListener('resize', updateFeaturedEntry);
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', updateFeaturedEntry);
+      grid.style.removeProperty('--featured-entry-offset');
+    };
+  }, [showFeatured]);
 
   function matchesQuery(text) {
     const normalized = text.toLowerCase();
@@ -109,7 +141,7 @@ export default function Project() {
   return (
     <section className="section work-section" id="projects" aria-labelledby="projects-heading">
       <div className="container">
-        <div className="section-heading" data-reveal>
+        <div className="section-heading">
           <h2 id="projects-heading">Selected work<span>.</span></h2>
           <p>Flutter projects I worked on at TechMET IT Solutions.</p>
         </div>
@@ -149,9 +181,14 @@ export default function Project() {
             <button className="text-button" type="button" onClick={resetSearch}>Clear search and filters</button>
           </div>
         )}
-        <div className="project-grid" key={filter}>
-          {visibleProjects.map((project) => (
-            <article className="project-card" key={project.id} aria-labelledby={`title-${project.id}`}>
+        <div className="project-grid" key={filter} ref={gridRef}>
+          {visibleProjects.map((project, index) => (
+            <article
+              className={`project-card ${index === 0 && showFeatured ? 'project-card-featured' : ''}`}
+              key={project.id}
+              aria-labelledby={`title-${project.id}`}
+              data-reveal={(index + Number(showFeatured)) % 2 === 0 ? 'left' : 'right'}
+            >
               <ProjectArtwork project={project} />
               <div className="project-body">
                 <p className="project-type">{project.type}</p>
@@ -173,7 +210,7 @@ export default function Project() {
           ))}
         </div>
         {visibleOtherProjects.length > 0 && (
-          <details className="other-projects" open={searching}>
+          <details className="other-projects" open={searching} data-reveal="right">
             <summary>More projects <span>({visibleOtherProjects.length})</span><ArrowDown size={18} aria-hidden="true" /></summary>
             <ul>
               {visibleOtherProjects.map((name) => <li key={name}>{name}</li>)}

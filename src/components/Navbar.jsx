@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { profile } from '../data/portfolio';
 
 const links = [
   { title: 'Work', id: 'projects' },
@@ -11,7 +12,24 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const menuButton = useRef(null);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1c1925' : '#faf8f4');
+    try {
+      localStorage.setItem('portfolio-theme', theme);
+    } catch {
+      // The current page can still use the selected theme.
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!open) return;
@@ -22,7 +40,7 @@ export default function Navbar() {
       menuButton.current?.focus();
     }
 
-    const desktop = window.matchMedia('(min-width: 761px)');
+    const desktop = window.matchMedia('(min-width: 801px)');
 
     function closeMenu() {
       setOpen(false);
@@ -41,21 +59,31 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <nav className="container nav-inner" aria-label="Main navigation">
-        <a className="wordmark" href="#home" onClick={() => setOpen(false)} aria-label="Pritesh Pawar home">
-          <span className="brand-mark" aria-hidden="true">pp<span>.</span></span>
-          <span>Pritesh Pawar</span>
+        <a className="wordmark" href="#home" onClick={() => setOpen(false)} aria-label={`${profile.name} home`}>
+          <span className="brand-mark" aria-hidden="true">pp</span>
+          <span>{profile.name}</span>
         </a>
-        <button
-          type="button"
-          ref={menuButton}
-          className="icon-button menu-toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="site-links"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="nav-actions">
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button
+            type="button"
+            ref={menuButton}
+            className="icon-button menu-toggle"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="site-links"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
         <div id="site-links" className={`nav-links ${open ? 'nav-links-open' : ''}`}>
           {links.map(({ id, title }) => (
             <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{title}</a>

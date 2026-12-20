@@ -5,7 +5,7 @@ export default function Resume() {
   return (
     <section className="resume-section" id="resume" aria-labelledby="resume-heading">
       <div className="container">
-        <div className="resume-card" data-reveal>
+        <div className="resume-card" data-reveal="right">
           <div className="resume-copy">
             <h2 id="resume-heading">My CV<span>.</span></h2>
             <p>A summary of my Flutter work, experience, and education.</p>

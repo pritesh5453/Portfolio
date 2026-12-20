@@ -14,11 +14,11 @@ export default function Skills() {
         <div className="section-heading" data-reveal>
           <h2 id="skills-heading">Tools I work with<span>.</span></h2>
         </div>
-        <div className="skill-grid" data-reveal>
-          {skills.map(({ title, icon, items }) => {
+        <div className="skill-grid">
+          {skills.map(({ title, icon, items }, index) => {
             const Icon = icon;
             return (
-              <article className="skill-card" key={title}>
+              <article className="skill-card" key={title} data-reveal={index % 2 === 0 ? 'left' : 'right'}>
                 <div className="detail-icon"><Icon size={21} aria-hidden="true" /></div>
                 <h3>{title}</h3>
                 <ul className="tags">{items.map((item) => <li key={item}>{item}</li>)}</ul>

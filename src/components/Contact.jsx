@@ -54,8 +54,8 @@ export default function Contact() {
 
   return (
     <section className="section contact-section" id="contact" aria-labelledby="contact-heading">
-      <div className="container contact-grid" data-reveal>
-        <div>
+      <div className="container contact-grid">
+        <div data-reveal="left">
           <p className="eyebrow">Contact</p>
           <h2 id="contact-heading">Let’s talk<span>.</span></h2>
           <p className="contact-intro">Have a Flutter project, a role, or an idea you want to discuss? Send me a message.</p>
@@ -66,7 +66,7 @@ export default function Contact() {
           </address>
         </div>
 
-        <form className="contact-form" onSubmit={sendMessage} aria-label="Send Pritesh a message">
+        <form className="contact-form" onSubmit={sendMessage} aria-label="Send Pritesh a message" data-reveal="right">
           <div className="form-row">
             <label htmlFor="contact-name">Name
               <input id="contact-name" name="name" autoComplete="name" placeholder="Your name" maxLength={100} required readOnly={sending} />
