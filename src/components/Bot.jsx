@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, FolderOpen, Mail, MessageCircle, X } from 'lucide-react';
-import { profile } from '../data/portfolio';
+import { ArrowUpRight, FolderOpen, MessageCircle, X } from 'lucide-react';
 
 export default function Bot() {
   const [open, setOpen] = useState(false);
@@ -49,9 +48,6 @@ export default function Bot() {
         </a>
         <a href="#contact" onClick={() => setOpen(false)}>
           <MessageCircle size={17} aria-hidden="true" /> Contact form <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-        <a href={`mailto:${profile.email}`}>
-          <Mail size={17} aria-hidden="true" /> Email me <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </aside>
     </div>

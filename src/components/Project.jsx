@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CalendarDays, ClipboardCheck, House, Leaf, Package, ScanLine, Search, Ticket, Truck, X } from 'lucide-react';
-import { otherProjects, projects } from '../data/portfolio';
 
 const filters = ['All', 'Operations', 'Logistics', 'Consumer', 'Events'];
 
@@ -17,6 +16,10 @@ const artwork = {
 
 function ProjectArtwork({ project }) {
   const { icon: Icon, labels } = artwork[project.visual];
+
+  if (project.image) {
+    return <div className={`project-art project-art-photo art-${project.theme}`}><img src={project.image} alt="" loading="lazy" /></div>;
+  }
 
   return (
     <div className={`project-art art-${project.theme}`} aria-hidden="true">
@@ -90,7 +93,7 @@ function ProjectDialog({ project, onClose }) {
   );
 }
 
-export default function Project() {
+export default function Project({ projects, otherProjects }) {
   const [filter, setFilter] = useState('All');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
@@ -120,7 +123,7 @@ export default function Project() {
       window.removeEventListener('resize', updateFeaturedEntry);
       grid.style.removeProperty('--featured-entry-offset');
     };
-  }, [showFeatured]);
+  }, [showFeatured, projects]);
 
   function matchesQuery(text) {
     const normalized = text.toLowerCase();

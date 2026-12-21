@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUpRight, Github, Linkedin, MapPin } from 'lucide-react'
 import portrait from '../assets/images/portrait.webp';
 import { profile } from '../data/portfolio';
 
-export default function Hero() {
+export default function Hero({ image }) {
   return (
     <section id="home" className="hero" aria-labelledby="hero-heading">
       <div className="container hero-grid">
@@ -27,7 +27,7 @@ export default function Hero() {
         </div>
         <figure className="hero-portrait">
           <div className="portrait-image">
-            <img src={portrait} width="459" height="565" alt={profile.name} fetchPriority="high" />
+            <img src={image || portrait} width="459" height="565" alt={profile.name} fetchPriority="high" />
           </div>
           <figcaption><MapPin size={14} aria-hidden="true" /> {profile.location}</figcaption>
         </figure>

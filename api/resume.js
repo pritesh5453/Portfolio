@@ -1,5 +1,6 @@
 import { env } from 'node:process';
 import { list } from '@vercel/blob';
+import { latestLocalCv } from '../server/storage.js';
 
 const driveFileId = '1i8uLvk5DfKQxbzwNmyj5HCAWZ8d4Q989';
 
@@ -21,7 +22,7 @@ async function latestResume(token) {
   return newest;
 }
 
-export default async function resume(request, response) {
+export default async function resume(request, response, options = {}) {
   response.setHeader('Cache-Control', 'no-store');
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -30,12 +31,14 @@ export default async function resume(request, response) {
   }
 
   const download = new URL(request.url, 'http://localhost').searchParams.get('download') === '1';
-  const token = env.BLOB_READ_WRITE_TOKEN;
+  const token = options.directory ? undefined : env.BLOB_READ_WRITE_TOKEN;
   let location = download
     ? `https://drive.google.com/uc?export=download&id=${driveFileId}`
     : `https://drive.google.com/file/d/${driveFileId}/view`;
 
-  if (token) {
+  if (options.directory) {
+    location = await latestLocalCv(options.directory, download) ?? location;
+  } else if (token) {
     try {
       const blob = await latestResume(token);
 

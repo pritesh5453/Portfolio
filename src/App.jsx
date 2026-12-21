@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Project from './components/Project';
@@ -10,9 +10,24 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Bot from './components/Bot';
 import ScrollBackdrop from './components/ScrollBackdrop';
+import { projects, otherProjects } from './data/portfolio';
 
 export default function App() {
   const siteRef = useRef(null);
+  const [content, setContent] = useState({ projects, otherProjects, portrait: '' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/portfolio', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(value => {
+        if (Array.isArray(value?.projects) && Array.isArray(value.otherProjects)) setContent(value);
+      })
+      .catch(() => {
+        // The portfolio can render its original content if storage is unavailable.
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const site = siteRef.current;
@@ -49,8 +64,8 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
       <main id="main-content" tabIndex={-1}>
-        <Hero />
-        <Project />
+        <Hero image={content.portrait} />
+        <Project projects={content.projects} otherProjects={content.otherProjects} />
         <About />
         <Skills />
         <Education />

@@ -2,7 +2,6 @@ export const profile = {
   name: 'Pritesh Pawar',
   role: 'Flutter Developer',
   location: 'Nashik, India',
-  email: 'pawarpritesh90@gmail.com',
   phone: '+91 8552011102',
   github: 'https://github.com/pritesh5453',
   linkedin: 'https://www.linkedin.com/in/pritesh-pawar-1b4205244/',
