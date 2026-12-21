@@ -4,6 +4,7 @@ import { env } from 'node:process';
 import { isIP } from 'node:net';
 import { projects, otherProjects } from '../src/data/portfolio.js';
 import { HttpError, portfolioStorage, readLocalMedia, validImageUrl } from '../server/storage.js';
+import { assertPasswordAdminRequest, hasPasswordSession, passwordCookie, passwordSettings, signInWithPassword } from '../server/admin-auth.js';
 
 const defaults = { projects, otherProjects, portrait: '' };
 const uploadLimit = 4 * 1024 * 1024;
@@ -185,7 +186,38 @@ export default async function portfolio(request, response, options = {}) {
       return;
     }
 
-    requireAdmin(request, options.adminKey ?? env.PORTFOLIO_ADMIN_KEY);
+    const passwordAuth = passwordSettings(options);
+    if (action === 'auth') {
+      requireMethod(request, response, 'GET');
+      if (passwordAuth) assertPasswordAdminRequest(request, passwordAuth);
+      respond(response, 200, {
+        mode: passwordAuth ? 'password' : 'key',
+        signedIn: Boolean(passwordAuth && await hasPasswordSession(request, passwordAuth)),
+      });
+      return;
+    }
+
+    if (passwordAuth) {
+      assertPasswordAdminRequest(request, passwordAuth);
+      if (action === 'login') {
+        requireMethod(request, response, 'POST');
+        const token = await signInWithPassword(request, await readJson(request, 4000), passwordAuth);
+        response.setHeader('Set-Cookie', passwordCookie(request, passwordAuth, token));
+        respond(response, 200, { signedIn: true });
+        return;
+      }
+      if (action === 'logout') {
+        requireMethod(request, response, 'POST');
+        response.setHeader('Set-Cookie', passwordCookie(request, passwordAuth));
+        respond(response, 200, { signedIn: false });
+        return;
+      }
+      if (!(await hasPasswordSession(request, passwordAuth))) {
+        throw new HttpError(401, 'Sign in to the portfolio admin.');
+      }
+    } else {
+      requireAdmin(request, env.PORTFOLIO_ADMIN_KEY);
+    }
 
     if (action === 'admin') {
       requireMethod(request, response, 'GET');

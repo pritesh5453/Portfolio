@@ -20,7 +20,7 @@ const maxFileSize = 4 * 1024 * 1024;
 async function adminRequest(key, action, { params, ...options } = {}) {
   const query = new URLSearchParams({ action, ...params });
   const headers = new Headers(options.headers);
-  headers.set('Authorization', `Bearer ${key}`);
+  if (key) headers.set('Authorization', `Bearer ${key}`);
   const response = await fetch(`/api/portfolio?${query}`, {
     signal: AbortSignal.timeout(30000),
     ...options,
@@ -281,22 +281,54 @@ function Messages({ adminKey }) {
 }
 
 export default function Admin() {
-  const [keyInput, setKeyInput] = useState('');
+  const [mode, setMode] = useState(null);
   const [login, setLogin] = useState(null);
   const [workspace, setWorkspace] = useState(null);
   const [section, setSection] = useState('projects');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const passwordMode = mode === 'password';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function restoreSession() {
+      let nextMode = 'key';
+      try {
+        const auth = await adminRequest(null, 'auth', { signal });
+        nextMode = auth.mode;
+        if (auth.signedIn) setWorkspace(await adminRequest(null, 'admin', { signal }));
+      } catch (error) {
+        if (!signal.aborted) setError(error.message);
+      } finally {
+        if (!signal.aborted) setMode(nextMode);
+      }
+    }
+
+    restoreSession();
+    return () => controller.abort();
+  }, []);
 
   async function signIn(event) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const password = String(fields.get('password') || '');
+    const key = passwordMode ? null : password.trim();
     setLoading(true);
     setError('');
-    const key = keyInput.trim();
     try {
+      if (passwordMode) {
+        await adminRequest(null, 'login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: fields.get('id'), password }),
+        });
+      }
       setWorkspace(await adminRequest(key, 'admin'));
       setLogin(key);
-      setKeyInput('');
+      form.reset();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -314,11 +346,19 @@ export default function Admin() {
     return result.content;
   }
 
-  function signOut() {
-    setLogin(null);
-    setWorkspace(null);
-    setSection('projects');
+  async function signOut() {
+    setLoading(true);
     setError('');
+    try {
+      if (passwordMode) await adminRequest(null, 'logout', { method: 'POST' });
+      setLogin(null);
+      setWorkspace(null);
+      setSection('projects');
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -327,19 +367,28 @@ export default function Admin() {
         <a href="/" className="admin-brand"><span className="brand-mark" aria-hidden="true">pp</span> Portfolio admin</a>
         <div className="admin-actions">
           <a className="button button-secondary" href="/" target="_blank" rel="noopener noreferrer">View site <ArrowUpRight size={16} /></a>
-          {login && <button type="button" className="icon-button" onClick={signOut} aria-label="Sign out"><LogOut size={18} /></button>}
+          {workspace && <button type="button" className="icon-button" onClick={signOut} aria-label="Sign out" disabled={loading}><LogOut size={18} /></button>}
         </div>
       </header>
-      {!login ? (
+      {!workspace ? (
         <main className="admin-login">
           <form className="admin-card admin-form" onSubmit={signIn}>
             <div className="detail-icon"><LockKeyhole size={21} /></div>
             <h1>Sign in</h1>
-            <p>Use your admin key to manage the portfolio.</p>
-            <label>Admin key
-              <input type="password" value={keyInput} onChange={event => setKeyInput(event.target.value)} autoComplete="current-password" required />
-            </label>
-            <button className="button button-primary" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
+            {!mode ? <p role="status">Checking sign-in…</p> : (
+              <>
+                <p>{passwordMode ? 'Use your ID and password to manage the portfolio.' : 'Use your admin key to manage the portfolio.'}</p>
+                {passwordMode && (
+                  <label>Admin ID
+                    <input name="id" autoComplete="username" maxLength={64} required />
+                  </label>
+                )}
+                <label>{passwordMode ? 'Password' : 'Admin key'}
+                  <input name="password" type="password" autoComplete="current-password" maxLength={passwordMode ? 256 : 64} required />
+                </label>
+                <button className="button button-primary" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
+              </>
+            )}
             <p className="admin-status" role="status">{error}</p>
           </form>
         </main>
@@ -352,6 +401,7 @@ export default function Admin() {
             })}
           </nav>
           <main className="admin-workspace">
+            {error && <p className="admin-status" role="status">{error}</p>}
             {section === 'projects' && <Editor content={workspace.content} save={save} adminKey={login} />}
             {section === 'media' && <Media content={workspace.content} save={save} adminKey={login} />}
             {section === 'inbox' && <Messages adminKey={login} />}
