@@ -1,6 +1,6 @@
 import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import { profile } from '../data/portfolio';
-
+ 
 export default function Resume() {
   return (
     <section className="resume-section" id="resume" aria-labelledby="resume-heading">

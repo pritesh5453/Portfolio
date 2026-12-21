@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, CalendarDays, ClipboardCheck, House, Leaf, Package, ScanLine, Search, Ticket, Truck, X } from 'lucide-react';
 
 const filters = ['All', 'Operations', 'Logistics', 'Consumer', 'Events'];
-
+ 
 const artwork = {
   inventory: { icon: Package, labels: ['Stock', 'Orders', 'Purchases'] },
   route: { icon: Truck, labels: ['Pickup', 'In transit', 'Delivered'] },
