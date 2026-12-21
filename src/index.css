@@ -600,6 +600,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 .contact-methods svg { flex: 0 0 auto; color: var(--accent); }
 .contact-methods a:hover { color: var(--accent); }
 .contact-form { padding: clamp(17px, 3vw, 25px); border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .contact-form label { display: grid; gap: 7px; min-width: 0; margin-bottom: 13px; font-size: .85rem; font-weight: 800; }
 .contact-form input:not([hidden]), .contact-form textarea {
   width: 100%;
@@ -746,6 +747,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   .project-card-featured .project-art-photo { min-height: 218px; }
   .resume-card { grid-template-columns: minmax(0, 1fr); }
   .resume-art { display: none; }
+  .contact-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 365px) {
   .container { width: calc(100% - 32px); }

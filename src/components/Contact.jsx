@@ -15,6 +15,8 @@ export default function Contact() {
     const form = event.currentTarget;
     const fields = new FormData(form);
     const name = fields.get('name').trim();
+    const email = fields.get('email').trim();
+    const phone = fields.get('phone').trim();
     const message = fields.get('message').trim();
 
     if (!name || !message) {
@@ -24,8 +26,9 @@ export default function Contact() {
       return;
     }
 
-    if (submission.current?.name !== name || submission.current?.message !== message) {
-      submission.current = { id: `${9999999999999 - Date.now()}-${crypto.randomUUID()}`, name, message };
+    const previous = submission.current;
+    if (!previous || previous.name !== name || previous.email !== email || previous.phone !== phone || previous.message !== message) {
+      submission.current = { id: `${9999999999999 - Date.now()}-${crypto.randomUUID()}`, name, email, phone, message };
     }
     setStatus('sending');
     setError('');
@@ -66,8 +69,16 @@ export default function Contact() {
           <label htmlFor="contact-name">Name
             <input id="contact-name" name="name" autoComplete="name" placeholder="Your name" maxLength={100} required readOnly={sending} />
           </label>
+          <div className="contact-fields">
+            <label htmlFor="contact-email">Email (optional)
+              <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} readOnly={sending} />
+            </label>
+            <label htmlFor="contact-phone">Phone number (optional)
+              <input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={50} readOnly={sending} />
+            </label>
+          </div>
           <label htmlFor="contact-message">Message
-            <textarea id="contact-message" name="message" rows={5} maxLength={3000} placeholder="Tell me what you have in mind. Include your contact details if you’d like a reply." required readOnly={sending} />
+            <textarea id="contact-message" name="message" rows={5} maxLength={3000} placeholder="Tell me what you have in mind." required readOnly={sending} />
           </label>
           <input type="text" name="_honey" autoComplete="off" hidden />
           <button className="button button-primary" type="submit" disabled={sending}>

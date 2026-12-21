@@ -70,6 +70,14 @@ function text(value, max, label) {
   return value.trim();
 }
 
+function optionalText(value, max, label) {
+  if (value == null) return '';
+  if (typeof value !== 'string' || value.trim().length > max) {
+    throw new HttpError(400, `${label} must be at most ${max} characters.`);
+  }
+  return value.trim();
+}
+
 function textList(value, count, max, label) {
   if (!Array.isArray(value) || value.length > count) throw new HttpError(400, `Enter at most ${count} ${label.toLowerCase()}.`);
   return value.map(item => text(item, max, label));
@@ -176,12 +184,17 @@ export default async function portfolio(request, response, options = {}) {
       }
       const name = text(body.name, 100, 'Name');
       const message = text(body.message, 3000, 'Message');
+      const email = optionalText(body.email, 254, 'Email');
+      const phone = optionalText(body.phone, 50, 'Phone number');
+      if (email && !/^[^\s@]+@[^\s@]+$/.test(email)) {
+        throw new HttpError(400, 'Enter a valid email address.');
+      }
       const now = Date.now();
       if (!messageId.test(body.id || '') || Math.abs(9999999999999 - Number(body.id.slice(0, 13)) - now) > 86400000) {
         throw new HttpError(400, 'Refresh the page before trying again.');
       }
       rateLimitMessage(request, now);
-      await storage.saveMessage(body.id, { id: body.id, name, message, createdAt: new Date(now).toISOString() });
+      await storage.saveMessage(body.id, { id: body.id, name, email, phone, message, createdAt: new Date(now).toISOString() });
       respond(response, 201, { saved: true });
       return;
     }

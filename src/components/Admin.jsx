@@ -271,6 +271,12 @@ function Messages({ adminKey }) {
           <li className="admin-card admin-message" key={message.id}>
             <div><h3>{message.name}</h3><time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time></div>
             <p>{message.message}</p>
+            {(message.email || message.phone) && (
+              <dl className="admin-message-contact">
+                {message.email && <div><dt>Email</dt><dd>{message.email}</dd></div>}
+                {message.phone && <div><dt>Phone</dt><dd>{message.phone}</dd></div>}
+              </dl>
+            )}
           </li>
         ))}
       </ul>
